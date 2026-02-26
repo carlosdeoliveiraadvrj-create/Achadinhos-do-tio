@@ -1,0 +1,227 @@
+<?php
+
+$file = "produtos.json";
+
+if(!file_exists($file)){
+file_put_contents($file,"[]");
+}
+
+$produtos = json_decode(file_get_contents($file),true);
+
+/* CLIQUE */
+if(isset($_GET['click'])){
+$id = $_GET['click'];
+$produtos[$id]['cliques']++;
+file_put_contents($file,json_encode($produtos));
+header("Location: ".$produtos[$id]['link']);
+exit;
+}
+
+/* SALVAR PRODUTO */
+if(isset($_POST['novo'])){
+$produtos[] = [
+"nome"=>$_POST['nome'],
+"preco"=>$_POST['preco'],
+"imagem"=>$_POST['imagem'],
+"link"=>$_POST['link'],
+"loja"=>$_POST['loja'],
+"cliques"=>0
+];
+file_put_contents($file,json_encode($produtos));
+header("Location: index.php?admin");
+exit;
+}
+
+/* IMPORTAÇÃO AUTOMÁTICA */
+if(isset($_GET['importar'])){
+$auto = [
+["Smartphone Xiaomi","R$899","https://picsum.photos/300?1","https://shopee.com.br","Shopee"],
+["Fone Gamer","R$79","https://picsum.photos/300?2","https://shopee.com.br","Shopee"],
+["Air Fryer","R$299","https://picsum.photos/300?3","https://amazon.com","Amazon"],
+["Notebook Promoção","R$2499","https://picsum.photos/300?4","https://kabum.com.br","KaBuM"]
+];
+
+foreach($auto as $p){
+$produtos[]=[
+"nome"=>$p[0],
+"preco"=>$p[1],
+"imagem"=>$p[2],
+"link"=>$p[3],
+"loja"=>$p[4],
+"cliques"=>0
+];
+}
+
+file_put_contents($file,json_encode($produtos));
+header("Location:index.php");
+exit;
+}
+
+?>
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Achadinhos do Tio</title>
+
+<style>
+
+body{
+font-family:Arial;
+margin:0;
+background:#f4f6f9;
+}
+
+header{
+background:#ff6b00;
+color:white;
+text-align:center;
+padding:20px;
+}
+
+nav{
+background:white;
+padding:15px;
+text-align:center;
+box-shadow:0 2px 6px rgba(0,0,0,0.1);
+}
+
+nav a{
+margin:10px;
+text-decoration:none;
+font-weight:bold;
+color:#333;
+}
+
+.produtos{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+gap:20px;
+padding:20px;
+}
+
+.card{
+background:white;
+border-radius:12px;
+padding:15px;
+box-shadow:0 3px 12px rgba(0,0,0,0.1);
+text-align:center;
+}
+
+.card img{
+width:100%;
+height:200px;
+object-fit:cover;
+border-radius:10px;
+}
+
+.preco{
+color:#27ae60;
+font-size:22px;
+font-weight:bold;
+}
+
+button{
+background:#ff6b00;
+border:none;
+color:white;
+padding:12px 20px;
+border-radius:8px;
+cursor:pointer;
+}
+
+.admin{
+max-width:500px;
+margin:auto;
+padding:30px;
+}
+
+input,select{
+width:100%;
+padding:10px;
+margin-bottom:10px;
+}
+
+.whatsapp{
+position:fixed;
+bottom:20px;
+right:20px;
+background:#25D366;
+color:white;
+padding:15px 20px;
+border-radius:50px;
+text-decoration:none;
+font-weight:bold;
+}
+
+</style>
+</head>
+<body>
+
+<header>
+<h1>🔥 Achadinhos do Tio</h1>
+<p>Ofertas da internet atualizadas</p>
+</header>
+
+<nav>
+<a href="index.php">Ofertas</a>
+<a href="?importar">Importar Ofertas</a>
+<a href="?admin">Painel Admin</a>
+</nav>
+
+<?php if(isset($_GET['admin'])){ ?>
+
+<div class="admin">
+
+<h2>Painel de Publicação</h2>
+
+<form method="post">
+<input name="nome" placeholder="Produto" required>
+<input name="preco" placeholder="Preço" required>
+<input name="imagem" placeholder="Link da imagem" required>
+<input name="link" placeholder="Link afiliado" required>
+
+<select name="loja">
+<option>Shopee</option>
+<option>Amazon</option>
+<option>Mercado Livre</option>
+<option>KaBuM</option>
+<option>Magalu</option>
+</select>
+
+<button name="novo">Publicar Oferta</button>
+
+</form>
+
+</div>
+
+<?php } else { ?>
+
+<div class="produtos">
+
+<?php foreach($produtos as $id=>$p){ ?>
+
+<div class="card">
+<img src="<?php echo $p['imagem']; ?>">
+<h3><?php echo $p['nome']; ?></h3>
+<p class="preco"><?php echo $p['preco']; ?></p>
+
+<a href="?click=<?php echo $id; ?>">
+<button>Ver Oferta</button>
+</a>
+
+</div>
+
+<?php } ?>
+
+</div>
+
+<?php } ?>
+
+<a class="whatsapp" href="https://wa.me/5599999999999">
+Receber Ofertas
+</a>
+
+</body>
+</html>
